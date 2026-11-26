@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111d2b"><meta name="description" content="课程作业二，小鹏汇天陆地航母 X3-F 全生命周期安全分析。">
+<title>陆地航母 X3-F 安全分析｜课程作业二</title>
+<style>:root{color-scheme:light;--ink:#172438;--muted:#4a5c71;--deep:#111d2b;--slate:#182a3e;--paper:#f8fafc;--line:#cbd6e1;--blue:#235987;--amber:#ffc276;--sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--mono:Consolas,"Cascadia Mono",monospace}
+*{box-sizing:border-box}html{scroll-padding-top:6.5rem;scroll-behavior:smooth}body{margin:0;font:1rem/1.75 var(--sans);color:var(--ink);background:var(--paper)}p,ol{margin:0 0 1rem}h1,h2,h3{line-height:1.24;letter-spacing:-.035em}h2{font-size:clamp(1.95rem,4.2vw,3.25rem);margin:.5rem 0 1rem;text-wrap:balance}h3{font-size:clamp(1.24rem,2vw,1.6rem);margin:1.7rem 0 .65rem}a{color:var(--blue);text-underline-offset:.22em}a:hover{text-decoration-thickness:2px}:focus-visible{outline:3px solid #4082b0;outline-offset:4px}
+.wrap{width:min(calc(100% - 3rem),1150px);margin-inline:auto}.section{padding-block:clamp(2.5rem,6vw,5rem)}.skip{position:fixed;top:.5rem;left:.5rem;z-index:8;transform:translateY(-150%);padding:.55rem .9rem;background:white}.skip:focus{transform:none}
+header{position:sticky;top:0;z-index:3;background:var(--deep);border-bottom:1px solid #465b70}.header-inner{min-height:4rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}.brand,nav a{color:#eef4fa;text-decoration:none;white-space:nowrap}.brand{display:flex;align-items:center;gap:.65rem;font-weight:760}.brand span{display:grid;place-items:center;width:1.65rem;height:1.65rem;border-radius:.25rem;background:var(--amber);color:var(--deep)}nav{display:flex;gap:clamp(.8rem,2.6vw,2rem);overflow-x:auto}nav a{font-size:.9rem}nav a:hover{color:var(--amber)}
+.hero{background:radial-gradient(ellipse at 80% 10%,#2d4158,transparent 61%),var(--deep);color:#fff}.hero-grid{display:grid;grid-template-columns:1.4fr .8fr;gap:clamp(1.25rem,5vw,4rem);align-items:center;padding-block:clamp(3rem,8vw,6.5rem)}.kicker{color:#285a83;font-size:.87rem;font-weight:800;letter-spacing:.09em;margin-bottom:.7rem}.hero .kicker{color:#ffc987}.hero h1{font-size:clamp(2.45rem,5.5vw,5.25rem);margin:.35rem 0 1.1rem;font-weight:860}.hero h1 span{white-space:nowrap;color:var(--amber);font-family:var(--mono);letter-spacing:-.07em}.hero-lead{color:#e2eaf4;font-size:clamp(1.02rem,1.9vw,1.22rem);max-width:33em}.cta,button{display:inline-block;padding:.52rem .9rem;border:1px solid transparent;border-radius:.28rem;font:700 .95rem/1.5 var(--sans);text-decoration:none;cursor:pointer}.cta{background:var(--amber);color:#292018;margin-top:.35rem}.cta:hover,button:hover{background:#ffdaa7}
+.hero-panel{padding:1.2rem 1.35rem;background:#182a3eea;border:1px solid #577088;border-radius:.42rem}.mission{list-style:none;padding:0;margin:.7rem 0 .35rem;border-top:1px solid #577088;counter-reset:phase}.mission li{display:grid;grid-template-columns:2.1rem minmax(0,1fr) 1.25fr;align-items:center;gap:.5rem;border-bottom:1px solid #577088;padding:.62rem 0;counter-increment:phase}.mission li::before{content:counter(phase,decimal-leading-zero);font-family:var(--mono);color:var(--amber)}.mission li span,.hero-note{font-size:.87rem;color:#bfcfdf}.mission li b{font-size:.94rem}.hero-note{margin:.75rem 0 0}
+.intro{max-width:64em;font-size:1.06rem;color:var(--muted)}.muted,small{color:var(--muted);font-size:.9rem}.ref{display:inline-block;margin-left:.25em;font:700 .79rem var(--mono)}.cards,.control{display:grid;gap:.9rem;margin:1.2rem 0}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three,.control{grid-template-columns:repeat(3,minmax(0,1fr))}.cards article{border:1px solid var(--line);border-top:3px solid #547fa4;border-radius:.33rem;background:white;padding:1rem 1.15rem}.cards article :last-child{margin-bottom:0}.cards h3{margin:0 0 .5rem}.band{background:#eaf1f7;border-block:1px solid var(--line)}.callout{padding:.95rem 1.12rem;border-left:4px solid #b26321;background:#fff1df;color:#402d25;margin-block:1.1rem}
+.table-wrap{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:.34rem;background:#fff;margin-block:1rem 1.55rem}table{width:100%;min-width:690px;border-collapse:collapse;font-size:.94rem}th,td{border-bottom:1px solid var(--line);padding:.7rem .82rem;text-align:left;vertical-align:top}thead th{background:#d8e6f1}tbody th{min-width:8.1rem}tbody tr:nth-child(even){background:#f2f6fa}tbody tr:last-child>*{border-bottom:0}tr:target>*{background:#fff0d7}.risk{border-radius:.2rem;padding:.1rem .35rem;background:#f7dfd5;color:#8a3022;white-space:nowrap}.risk.moderate{background:#faedc7;color:#725316}
+.control div{position:relative;background:#dce8f3;border-left:3px solid #6285a4;padding:.75rem .95rem}.control span{display:block;color:var(--muted);font-size:.9rem}.calculator{display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;align-items:center;margin-top:1.5rem;border-radius:.4rem;border:1px solid var(--line);background:#eaf1f7;padding:clamp(1rem,3vw,1.7rem)}.calculator h3,.calculator p:last-child{margin-top:0}.formula{font-family:var(--mono),var(--sans);font-weight:700;color:#1a486f;background:white;border:1px solid var(--line);padding:.75rem;overflow-wrap:anywhere}
+form{background:var(--slate);color:#f5f8fb;padding:1rem 1.15rem;border-radius:.35rem;min-width:0}label,input,output{display:block}label{font-size:.88rem;color:#e7f0f8;margin:.45rem 0 .23rem}input{width:100%;min-width:0;border:1px solid #96aec2;border-radius:.2rem;padding:.45rem .55rem;font:1rem var(--mono);color:var(--ink);background:#f9fbfd}input[aria-invalid="true"]{border:2px solid #e17764}output{font:700 clamp(1.45rem,3vw,2.3rem)/1.35 var(--mono);color:var(--amber);overflow-wrap:anywhere}.result-label{font-size:.86rem;margin:.85rem 0 0}#risk-detail{font-size:.84rem;margin:.4rem 0 .6rem;color:#e1edf8}button{background:var(--amber);color:#302215}
+.scenarios{display:grid;gap:.5rem}.scenarios details{background:#fff;border:1px solid var(--line);border-radius:.32rem;padding:.55rem .8rem}.scenarios summary{font-weight:700;cursor:pointer}.scenarios details p{margin:.45rem 0 .15rem}.sources{border-top:1px solid var(--line)}.sources ol{padding-left:1.5rem}.sources li{padding:.5rem .55rem;border-top:1px solid var(--line);overflow-wrap:anywhere}.sources li:target{background:#fff0d7}.sources small{display:block}footer{background:var(--deep);color:#e3ecf6}.footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;padding-block:1.2rem}.footer-inner a{color:var(--amber)}
+@media(max-width:720px){.wrap{width:calc(100% - 1.8rem)}.header-inner{display:block;padding:.5rem 0}.header-inner nav{margin-top:.35rem;padding-bottom:.12rem}.hero-grid,.calculator,.two,.three,.control{grid-template-columns:minmax(0,1fr)}.hero-grid{padding-block:2.4rem;gap:1.2rem}.mission li{grid-template-columns:1.5rem minmax(0,1fr) 1.2fr}.hero h1{font-size:clamp(2.15rem,9vw,3.9rem)}.table-wrap{margin-block:.75rem 1.1rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{header,.cta,form button,footer,.skip{display:none}.wrap{width:100%}.hero,form{color:var(--ink);background:white}.hero h1 span,.hero .kicker,.hero-lead,.hero-note,.mission li span,.mission li::before,label,output,#risk-detail{color:var(--ink)}.hero-panel{background:white}.section,.hero-grid{padding-block:1rem}.table-wrap{overflow:visible}table{min-width:0}tr{break-inside:avoid}}
+</style></head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header><div class="wrap header-inner"><a class="brand" href="#main"><span aria-hidden="true">✚</span> 飞行汽车技术基础</a><nav aria-label="章节导航"><a href="#scope">系统边界</a><a href="#hazards">危害与控制</a><a href="#faults">故障模型</a><a href="#verify">验证与运行</a><a href="#sources">资料</a></nav></div></header>
+<main id="main">
+<div class="hero"><div class="wrap hero-grid">
+<div><p class="kicker">课程作业二 · 系统安全工程</p><h1>陆地航母 <span>X3-F</span><br>全方位安全分析</h1><p class="hero-lead">从地面收纳、充电和分离，到飞行、备降与维修复飞，逐段检查风险由谁控制、如何验证。</p><a class="cta" href="#hazards">查看危害与安全要求</a></div>
+<div class="hero-panel"><p class="kicker">分体式系统 · 典型任务</p><ol class="mission"><li><span>陆行体</span><b>运输与受控补能</b></li><li><span>车机接口</span><b>分离、展开与锁定</b></li><li><span>飞行体</span><b>起飞、飞行与备降</b></li><li><span>场站与维修</span><b>清场、收纳与复飞</b></li></ol><p class="hero-note">公开资料核对至 2026 年 11 月 26 日</p></div></div></div>
+
+<section class="wrap section lead-section" id="scope"><p class="kicker">对象与运行设计条件</p><h2>安全边界贯穿整个车机系统</h2>
+<p class="intro">小鹏汇天“陆地航母”由可移动的陆行体与双座六旋翼飞行体组成，X3-F 是飞行体型号。分体方案的风险集中在两个地方。一是车机从充电、锁止转为可起飞的交接，二是飞行中发生故障后，电源、推进和操纵能否共同支撑安全着陆。<a class="ref" href="#r2">[2]</a><a class="ref" href="#r3">[3]</a></p>
+<div class="cards two"><article><h3>范围内的功能与人员</h3><p>陆行体的驻车、收纳和高压补能，车机分合机构，飞行体的飞控、推进、双电池包和人机界面。控制职责还包括驾驶员、场站放行员、维修人员与空域协调环节。</p></article><article><h3>课堂设定的运行设计条件</h3><p>以受控营地、昼间目视、单机短时同点起降为基准。假定天气、装载、净空、地面隔离、备降点和空域流程已按适用规定核验；具体限值应来自最终批准文件。编队、夜间、超出批准风况、临时开放落点分别视为范围外或异常边界场景。</p></article></div>
+<p class="callout"><strong>证据边界。</strong> 民航局 2025 年发布的是 X3-F 专用条件征求意见函。企业公告确认 TC、PC 申请受理，未取得可供本报告核验的正式颁证公告、批准飞行手册或系统符合性试验数据。下列安全要求、运行条件与试验门槛是课程提案。<a class="ref" href="#r1">[1]</a><a class="ref" href="#r4">[4]</a></p>
+<p class="muted">分析采用第五章课件第 85–88 页的 V 模型。左侧定义场景、危害和分层安全要求，右侧用组件、集成、整机、运行证据逐层验证。<a class="ref" href="#r0">[0]</a></p></section>
+
+<section class="band" id="hazards"><div class="wrap section"><p class="kicker">整机 FHA · 功能危害分析</p><h2>从事故后果反推安全目标</h2>
+<p class="intro">顶层损失包括 L1 乘员或地面人员伤亡、L2 航空器或关键设施损毁、L3 火情蔓延或场站运行中断。下表按可信最坏后果定性排序。Ⅰ 表示可能造成死亡或整机损失，Ⅱ 表示可能造成重伤、局部严重损伤或运行中断，后果加重时按Ⅰ。公开资料缺少暴露小时和故障概率，因此这里只定严重度和处理顺序。</p>
+<div class="table-wrap" role="region" aria-label="整机危害登记表" tabindex="0"><table><thead><tr><th scope="col">危害与阶段</th><th scope="col">触发场景及后果</th><th scope="col">课程严重度</th><th scope="col">对应要求</th></tr></thead><tbody>
+<tr><th scope="row">H1 可控升力不足<br><small>起飞、悬停与进近</small></th><td>推进或供电故障、共用冷却失效、剩余姿态力矩不足，可能导致失控撞地。关联 L1、L2。</td><td><b class="risk">Ⅰ</b></td><td><a href="#sr1">SR-01</a></td></tr>
+<tr><th scope="row">H2 意外起桨或桨臂失锁<br><small>分合、展开、收纳</small></th><td>停车未确认、单一锁位假真、旧消息仍被接收、人员误入，导致打击伤害或起飞后构型失效。关联 L1、L2。</td><td><b class="risk">Ⅰ</b></td><td><a href="#sr2">SR-02</a></td></tr>
+<tr><th scope="row">H3 高压触电或电池热失控<br><small>运输、充电与飞行</small></th><td>道路碰撞后出现潜伏损伤，或车辆与飞行体连接异常，造成电弧、热传播、烟气侵入或动力丧失。关联 L1–L3。</td><td><b class="risk">Ⅰ</b></td><td><a href="#sr3">SR-03</a></td></tr>
+<tr><th scope="row">H4 失去安全间隔<br><small>低空航段与进近</small></th><td>定位偏差、落区有障碍或有人进入、接管失败、空域信息不一致，可能撞到地面人员、障碍或其他航空器。关联 L1、L2。</td><td><b class="risk">Ⅰ</b></td><td><a href="#sr4">SR-04</a></td></tr>
+<tr><th scope="row">H5 错误构型复飞<br><small>维护、更新与换件</small></th><td>件号或软件版本错配，或故障带病放行，可能令冗余在下一次需求时同时失效。关联 L1、L2。</td><td><b class="risk">Ⅰ</b></td><td><a href="#sr5">SR-05</a></td></tr>
+<tr><th scope="row">H6 场站暴露或疏散受阻<br><small>地面保障与应急</small></th><td>旋翼下洗裹挟异物，公众进入危险区；火情发生后落点、充电区与疏散路重叠。关联 L1、L3。</td><td><b class="risk moderate">Ⅱ／Ⅰ</b></td><td><a href="#sr6">SR-06</a></td></tr>
+</tbody></table></div>
+<h3>STPA 深入案例：何时允许起桨</h3>
+<div class="control" aria-label="控制结构"><div><b>驾驶员与场站</b><span>请求、清场与中止</span></div><div><b>分合状态机与飞控</b><span>接收反馈并授权</span></div><div><b>锁止、接触器与推进器</b><span>实施动作并回报状态</span></div></div>
+<p>反馈至少覆盖机械锁位、转速、充电接口隔离、源消息时戳和现场净空，并通过驾驶员界面回显控制权与当前模式。顶层约束是：地面状态未确认时不得授权起桨；已起飞后按飞行模式的故障策略处理，避免地面互锁误切空中推进。<a class="ref" href="#r5">[5]</a></p>
+<div class="table-wrap" role="region" aria-label="STPA 不安全控制行为" tabindex="0"><table><thead><tr><th scope="col">控制行为</th><th scope="col">不安全条件</th><th scope="col">对应约束</th></tr></thead><tbody>
+<tr><th scope="row">提供不应提供的许可</th><td>桨臂未锁定或充电连接仍可能带电时授予起桨许可。</td><td>机械锁位与电气隔离均须确认，反馈矛盾或缺失时禁止地面使能。</td></tr>
+<tr><th scope="row">未提供需要的撤销</th><td>地面预备起桨期间，隔离区已被侵入，放行仍有效。</td><td>状态变化触发撤销并告警，起桨前须重新检查和明确授权。</td></tr>
+<tr><th scope="row">提供时序错误</th><td>上一次展开的“已锁”消息到达较晚，被当作新一轮状态。</td><td>使用本次状态迁移的标识与时效校验，重启后从未确认状态重建。</td></tr>
+<tr><th scope="row">许可持续过久</th><td>指令发出后超出有效窗口才执行，现场环境已变化。</td><td>地面许可过期作废，超时进入保持或终止状态，恢复须重新批准。</td></tr>
+</tbody></table></div>
+<p class="callout"><strong>公开事件对照。</strong> 2025 年 9 月长春航展预演后的双机演练中，媒体引述汇天回应称，两架飞行器间距不足发生接触，其中一架在着陆时受损起火。该回应未提供具体机型、批准构型或完整根因，因此此处只用它说明应验证飞行间隔、落区隔离和事故后的火情控制。<a class="ref" href="#r6">[6]</a></p>
+</div></section>
+
+<section class="wrap section" id="faults"><p class="kicker">FTA + FMEA + 共因分析</p><h2>多一套设备，先证明它能独立工作</h2>
+<p class="intro">企业发布会披露了电源、飞控和推进冗余。判断冗余能否降低风险，还需要验证隔离设计、切换时序以及故障后的电能和姿态控制余量。<a class="ref" href="#r3">[3]</a><a class="ref" href="#r9">[9]</a></p>
+<div class="cards three"><article><h3>FTA 顶事件 T1</h3><p><strong>丧失可控升力。</strong> 电源功能丧失、可用推进力矩不足、飞控指令丧失或错误，任一分支可导致顶事件。</p></article><article><h3>电源分支的最小割集</h3><p>理想化电源子树可由 {共因使两路同时失效} 或 {独立 A 失效，独立 B 失效} 触发。若剩余供电路径的切换失败也可造成双路功能丧失，应按实际电气拓扑单独建模。</p></article><article><h3>CCA 共因隔离</h3><p>检查共用冷却、线束同路径、相同批次、软件同一缺陷及环境暴露。验证方式包括隔离检查、组合应力试验和断电后的真实切换测量。</p></article></div>
+<h3>组件 FMEA：从局部异常查到整机效应</h3><div class="table-wrap" role="region" aria-label="组件故障模式与影响分析" tabindex="0"><table><thead><tr><th scope="col">部件与失效模式</th><th scope="col">局部及整机影响</th><th scope="col">检测与措施</th></tr></thead><tbody>
+<tr><th scope="row">锁位传感器卡在“已锁”</th><td>错误反馈可绕过展开检查，起桨成为危险动作。H2</td><td>用独立状态和实际机械锁止交叉确认；在集成台架注入假真反馈。SR-02</td></tr>
+<tr><th scope="row">充电接触器粘连</th><td>停充后仍可能带电，分离时可能电弧，引发高压暴露或烟火。H3</td><td>独立确认电压与状态，异常时闭锁分离，验证隔离及告警。SR-03</td></tr>
+<tr><th scope="row">推进通道输出下降</th><td>推力不对称，严重时控制分配饱和。H1</td><td>转速、电流与控制指令交叉监测，核查故障条件下的姿态和降落能力。SR-01</td></tr>
+<tr><th scope="row">定位输出漂移</th><td>估计位置与真实位置偏离，可能向被占用落区继续下降。H4</td><td>交叉检验定位可信度，降级时退出自动下降并回显模式。SR-04</td></tr>
+<tr><th scope="row">电池受撞击后潜伏损伤</th><td>初测可正常；后续充电发热导致热传播或飞行供能下降。H3、H5</td><td>事件触发停用、检查与维修复核，保留序列号和趋势记录。SR-03、SR-05</td></tr>
+</tbody></table></div>
+<div class="calculator"><div><p class="kicker">教学模型 · 假设输入</p><h3>共因会怎样改变两路失效概率？</h3><p>设同一示例任务内，共因事件概率为 <var>c</var>，无共因事件时两通道独立失效概率均为 <var>q</var>。</p><p class="formula">P（两路失效）= c + (1 − c) · q²</p><p>公式按共因是否发生分两种互斥情况。本例不代入 X3-F 的实测数据，结果不代表整机事故率或适航概率目标。</p></div>
+<form id="fault-calculator" aria-label="故障树教学计算器"><label for="q">单路独立失效概率 q</label><input id="q" type="number" min="0" max="1" step="any" value="0.001" required><label for="c">共因事件概率 c</label><input id="c" type="number" min="0" max="1" step="any" value="0.00001" required><p class="result-label">两路失效概率</p><output id="risk-result" for="q c" aria-live="polite">1.100 × 10⁻⁵</output><p id="risk-detail">约为无共因基准的 11.00 倍。</p><button type="reset">恢复示例值</button></form></div>
+</section>
+
+<section class="band" id="verify"><div class="wrap section"><p class="kicker">安全需求与验证矩阵</p><h2>每条要求都要能判定通过或失败</h2>
+<p class="intro">技术指标先从危害和构型推导，再由试验验证。文中的“批准范围”“判据”和“允许响应时间”均须在试验计划中给出来源、数值、构型及测量不确定度。下面给出应测量的量和判定逻辑。</p>
+<div class="table-wrap" role="region" aria-label="安全需求与验证矩阵" tabindex="0"><table><thead><tr><th scope="col">需求与责任</th><th scope="col">必须满足的要求</th><th scope="col">代表性试验与通过判据</th><th scope="col">仍需的正式证据</th></tr></thead><tbody>
+<tr id="sr1"><th scope="row">SR-01 · H1<br><small>推进、电源与飞控</small></th><td>在批准范围的临界质量、重心、密度和电池状态组合下，受评估的推进或供电故障发生后须保持可控，并具备按限定策略着陆的功率和电能。</td><td>台架标定衰减与热限制，硬件在环注入单通道丧失和切换故障，最后在受控条件下分阶段验证。姿态与航迹在预定包线内，最低剩余功率及能量满足基于备降任务的预算。</td><td>故障后包线、热降额曲线、控制分配裕度及受控降落记录。</td></tr>
+<tr id="sr2"><th scope="row">SR-02 · H2<br><small>机械、互锁与嵌入式软件</small></th><td>起桨前确认驻车、车机已分离、桨臂机械锁止、充电路径隔离和人员净空。关键信号未知、矛盾或过期时禁止地面使能。旋翼停转前禁止折叠和收纳。</td><td>枚举状态转移，验证正常起桨，同时注入锁位假真、延迟消息、控制器重启及中途侵入。规定用例内禁止状态被授权的次数为 0；撤销及告警延迟须小于从危害演化推导的允许时间。</td><td>构型受控的状态机、故障注入记录、互锁独立性和时序测量。</td></tr>
+<tr id="sr3"><th scope="row">SR-03 · H3<br><small>高压与电池系统</small></th><td>充电与推进授权互斥，分离前须独立确认电气隔离。限制单包热事件跨区传播，提供驾驶员告警、应急着陆或地面疏散所需时间。</td><td>连接器绝缘、防液体侵入、粘连故障注入、电池模块与安装状态热传播试验。检测并阻止带电分离；实测烟气、热和火焰须在规定时间内满足隔离与乘员区限值。EASA 文件仅作试验方法参考。<a class="ref" href="#r7">[7]</a></td><td>满额能量与寿命边界验证、火情隔离和温度记录、地面应急演练结果。</td></tr>
+<tr id="sr4"><th scope="row">SR-04 · H4<br><small>飞控、人因与场站</small></th><td>定位可信度不足、落点受占或权限转交失败时，按批准策略中止原着陆指令。飞控模式、接管状态、备降可用性应可辨认。</td><td>仿真及训练设备覆盖阵风、定位偏置、落区突变和告警拥塞，再做受控整机验证。记录告警到人工确认的时间、最低间隔与退出航迹。每个规定场景均须在其允许时限内完成预期动作。</td><td>运行场景验证数据、工作负荷评价、驾驶员与场站培训检查记录。</td></tr>
+<tr id="sr5"><th scope="row">SR-05 · H5<br><small>制造、维修与构型管理</small></th><td>关键件批次、寿命、软件版本和维修签放可追溯。碰撞或严重过热后隔离，完成检查与独立复核前不得复飞。</td><td>注入错件、过期件和错版软件，逐项检查拦截与可追溯记录。对改动执行安全影响分析，确保所有受影响的要求均有重新验证或豁免依据。</td><td>受控构型清单、工卡、更新记录、故障处置和适航维修资料。</td></tr>
+<tr id="sr6"><th scope="row">SR-06 · H6<br><small>场站与应急组织</small></th><td>划分起降、充电、观众和疏散区域。首次运行前明确中止、通报、隔离和应急职责。</td><td>测绘不同构型和环境下的下洗影响与可见范围，进行异物、区域侵入及火情联合演练。验证隔离区有效、疏散路径保持可用，且责任移交与信息记录完整。</td><td>场站布局批准或评估文件、实测下洗范围、应急演练记录。</td></tr>
+</tbody></table></div>
+<h3>优先验证三个容易漏掉的组合</h3>
+<div class="scenarios">
+<details open><summary>V-01 · 满载、低密度与电池老化同时出现</summary><p>验证目标是检查单关键通道丧失后是否仍有着陆余量。试验在台架和硬件在环阶段先筛临界组合，再由合格团队在批准条件下扩展试验。记录剩余功率、控制饱和时间、最低电压和姿态偏差。关联 SR-01。</p></details>
+<details><summary>V-02 · 在分离过程中重启，收到旧“已锁”反馈</summary><p>车辆驻车、桨臂锁止、充电掉电等反馈需与本轮任务明确关联。硬件在环应记录事件顺序、使能引脚和接触器状态，检查重启后无意外迁移。关联 SR-02、SR-03。</p></details>
+<details><summary>V-03 · 进近时落区被占用，定位可信度同时下降</summary><p>同时观察自动系统、驾驶员、场站对当前模式的理解是否一致。模拟系统降级后，人员是否及时认出旧指令已经失效，确认替代落点或按批准流程退出。关联 SR-04、SR-06。</p></details>
+</div>
+</div></section>
+
+<section class="wrap section" id="case"><p class="kicker">全生命周期与安全论证</p><h2>运行证据要能回到设计与维护</h2>
+<div class="cards three">
+<article><h3>设计与生产</h3><p>由整机安全负责人维护危害与需求清单。供应链、生产与质量团队共同记录装配扭矩、绝缘检验、关键件序列号和软件基线。通过设计变更评审决定哪些安全试验要重做。</p></article>
+<article><h3>场站与任务</h3><p>场站人员核验净空、放行信息和机场或起降点条件，驾驶员在批准的构型及使用限制内决定飞行。取消、误告警、中止、险情按架次和原因记录，回传责任人复核。</p></article>
+<article><h3>维修与复飞</h3><p>维护团队追踪电池健康、循环次数、关键件寿命和异常碰撞。维修完成后以构型比对和功能复检签放。重复异常触发事件复盘和风险评估更新。</p></article>
+</div>
+<h3>简化安全论证</h3><p>总主张 G0 为“在获准构型与规定场景中，主要风险受到控制”。可拆为三个子主张。每项须用独立可追溯的证据支持。</p>
+<div class="table-wrap" role="region" aria-label="安全主张证据状态" tabindex="0"><table><thead><tr><th scope="col">子主张</th><th scope="col">需要什么证据</th><th scope="col">现阶段公开证据</th></tr></thead><tbody>
+<tr><th scope="row">G1 · 设计能隔离故障</th><td>SR-01 至 SR-04 的台架、硬件在环与整机试验。软件基线、试验覆盖率和失效处置应可审计。</td><td>企业披露冗余设计，尚缺足够细节和试验数据来核实故障后的能力。<a class="ref" href="#r3">[3]</a></td></tr>
+<tr><th scope="row">G2 · 场站能持续执行限制</th><td>批准边界、训练记录、放行和中止日志、人因验证及联合应急演练。</td><td>监管程序有公开文件。本报告未获得该型号面向营地的实际运行记录。<a class="ref" href="#r8">[8]</a><a class="ref" href="#r10">[10]</a></td></tr>
+<tr><th scope="row">G3 · 构型在使用中受控</th><td>SR-05 对应的维护、换件、版本、故障报告与变更复验记录。</td><td>已公开生产许可申请受理。该节点无法代替批准生产构型与维修签放证据。<a class="ref" href="#r4">[4]</a></td></tr>
+</tbody></table></div>
+<div class="callout"><strong>研究结论。</strong> 优先补齐三组证据：车机分合与充电互锁的故障注入记录，验证供电与推进在降级条件下的着陆能力，以及飞行员、场站和维修人员联合处置的运行数据。三组证据齐备后，才能以限定场景和构型为单位评估剩余风险。</div></section>
+
+<section class="wrap section sources" id="sources"><p class="kicker">证据与方法来源</p><h2>参考资料</h2>
+<ol start="0">
+<li id="r0">张玉新，《飞行汽车技术基础》第五章《飞行汽车产业分析及支撑技术》，吉林大学，2026，PDF 第 85–88 页。<small>课程课件 · V 模型、FHA、STPA、FMEA、FTA 与安全论证。</small></li>
+<li id="r1"><a href="https://www.caac.gov.cn/HDJL/YJZJ/202503/t20250318_226976.html">中国民航局 · 关于就 X3-F 型航空器专用条件征求意见的函</a><small>监管原件 · 征求意见阶段。</small></li>
+<li id="r2"><a href="https://cn.aridge.com/x3">汇天 · 陆地航母产品页</a><small>企业披露 · 分体构型、电推进、地面补能。</small></li>
+<li id="r3"><a href="https://intl.aridge.com/news?id=249">汇天 · 2025 小鹏科技日飞行汽车进展</a><small>企业披露 · 飞控、推进与供电冗余描述。</small></li>
+<li id="r4"><a href="https://www.xiaopeng.com/news/company_news/5466.html">小鹏汽车 · 陆地航母飞行体生产许可证申请获受理</a><small>企业公告 · TC 与 PC 申请受理情况。</small></li>
+<li id="r5"><a href="https://psas.scripts.mit.edu/home/get_file1.php?name=STPA_Handbook.pdf">Nancy Leveson、John Thomas · STPA Handbook</a><small>方法原文 · 控制结构、不安全控制行为与致因。</small></li>
+<li id="r6"><a href="https://www.yicai.com/news/102827292.html">第一财经 · 小鹏汇天回应长春航展事件</a><small>媒体转引企业早期回应 · 无完整事故调查报告。</small></li>
+<li id="r7"><a href="https://www.easa.europa.eu/en/downloads/136701/en">EASA · MOC-3 SC-VTOL, Issue 2</a><small>比较材料 · 高压储能、热失控试验与隔离。</small></li>
+<li id="r8"><a href="https://www.caac.gov.cn/XXGK/XXGK/FLFG/202512/t20251227_229597.html">《中华人民共和国民用航空法》</a><small>中国法律 · 2026 年 7 月 1 日起施行。</small></li>
+<li id="r9"><a href="https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_23_1309-1E.pdf">FAA · AC 23.1309-1E，系统安全分析与评估</a><small>方法参考 · 故障树和共同原因分析。</small></li>
+<li id="r10"><a href="https://www.caac.gov.cn/XXGK/XXGK/MHGZ/202607/t20260717_231320.html">交通运输部 · 通用航空运营许可程序规定</a><small>中国规章 · 核对经营性通航的许可程序。</small></li>
+</ol></section>
+</main>
+<footer><div class="wrap footer-inner"><span>课程作业二 · 飞行汽车技术基础</span><a href="#main">返回页首</a></div></footer>
+<script>"use strict";
+const form = document.getElementById("fault-calculator");
+const qInput = document.getElementById("q");
+const cInput = document.getElementById("c");
+const risk = document.getElementById("risk-result");
+const detail = document.getElementById("risk-detail");
+const superscript = {"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+
+function showRisk() {
+  for (const input of [qInput,cInput]) {
+    input.setAttribute("aria-invalid",String(!input.validity.valid));
+  }
+  if (!form.checkValidity()) {
+    risk.textContent = "—";
+    detail.textContent = "请输入 0 到 1 之间的两个概率。";
+    return;
+  }
+  const q = qInput.valueAsNumber;
+  const c = cInput.valueAsNumber;
+  const baseline = q * q;
+  const total = c + (1 - c) * baseline;
+  const [coefficient, exponent] = total.toExponential(3).split("e");
+  risk.textContent = total === 0 ? "0" : coefficient + " × 10" + [...String(Number(exponent))].map(char => superscript[char]).join("");
+  const ratio = total / baseline;
+  detail.textContent = baseline === 0
+    ? "独立基准为 0，无法计算倍率。"
+    : "约为无共因基准的 " + (ratio < 1000 ? ratio.toFixed(2) : ratio.toExponential(2)) + " 倍。";
+}
+form.addEventListener("input",showRisk);
+form.addEventListener("submit",event => event.preventDefault());
+form.addEventListener("reset",() => queueMicrotask(showRisk));
+showRisk();
+</script>
+</body></html>
